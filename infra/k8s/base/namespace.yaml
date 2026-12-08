@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: driveoptima
+  labels:
+    app.kubernetes.io/name: driveoptima
+    app.kubernetes.io/part-of: driveoptima-global
+    app.kubernetes.io/managed-by: kubernetes
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+  annotations:
+    description: "Production namespace for DriveOptima Global fleet, mobility, logistics and intelligence workloads."
+spec:
+  finalizers:
+    - kubernetes

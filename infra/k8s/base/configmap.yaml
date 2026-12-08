@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: driveoptima-config
+  namespace: driveoptima
+  labels:
+    app.kubernetes.io/name: driveoptima-config
+    app.kubernetes.io/part-of: driveoptima-global
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  TIME_ZONE: "UTC"
+  DEFAULT_LOCALE: "en"
+  DEFAULT_CURRENCY: "USD"
+  API_PREFIX: "/api/v1"
+  CORS_ALLOWED_ORIGINS: "https://app.driveoptima.com"
+  TRUSTED_HOSTS: "app.driveoptima.com,api.driveoptima.com"
+  METRICS_ENABLED: "true"
+  TRACING_ENABLED: "true"
+  OTEL_SERVICE_NAMESPACE: "driveoptima"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4317"
+  AI_ASSISTANT_URL: "http://ai-assistant.driveoptima.svc.cluster.local:8101"
+  BIOMETRICS_SERVICE_URL: "http://biometrics.driveoptima.svc.cluster.local:8102"
+  ML_DLVrp_SERVICE_URL: "http://ml-dl-vrp.driveoptima.svc.cluster.local:8103"
+  SIMULATOR_SERVICE_URL: "http://simulator.driveoptima.svc.cluster.local:8104"
+  API_REQUEST_TIMEOUT_SECONDS: "30"
+  SHUTDOWN_TIMEOUT_SECONDS: "45"
+  TELEMETRY_BATCH_SIZE: "500"
+  TELEMETRY_FLUSH_INTERVAL_SECONDS: "5"
+  MAX_UPLOAD_SIZE_MB: "50"
+  DATA_CLASSIFICATION_DEFAULT: "confidential"
+  DATA_RESIDENCY_ENFORCEMENT: "true"

@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-dl-vrp
+  namespace: driveoptima
+  labels:
+    app.kubernetes.io/name: ml-dl-vrp
+    app.kubernetes.io/part-of: driveoptima-global
+    app.kubernetes.io/component: optimization
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  minReadySeconds: 10
+  progressDeadlineSeconds: 600
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ml-dl-vrp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ml-dl-vrp
+        app.kubernetes.io/part-of: driveoptima-global
+        app.kubernetes.io/component: optimization
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ml-dl-vrp
+          image: ghcr.io/driveoptima/ml-dl-vrp:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8103
+              protocol: TCP
+          env:
+            - name: SERVICE_NAME
+              value: ml-dl-vrp
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: driveoptima-config
+                  key: ENVIRONMENT
+            - name: PORT
+              value: "8103"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: driveoptima-secrets
+                  key: DATABASE_URL
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: driveoptima-secrets
+                  key: REDIS_URL
+            - name: MODEL_CACHE_DIR
+              value: /var/cache/driveoptima/models
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: driveoptima-config
+                  key: LOG_LEVEL
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: temporary-storage
+              mountPath: /tmp
+            - name: model-cache
+              mountPath: /var/cache/driveoptima/models
+      volumes:
+        - name: temporary-storage
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: model-cache
+          emptyDir:
+            sizeLimit: 8Gi
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: ml-dl-vrp

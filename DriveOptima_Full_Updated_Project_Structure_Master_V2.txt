@@ -1,0 +1,1577 @@
+DRIVEOPTIMA — FULL UPDATED GLOBAL PROJECT STRUCTURE
+Master V2 | Original supplied tree + global expansion overlay
+
+The first section reproduces the supplied repository structure as the baseline. The second section adds the proposed global expansion and explains where it integrates. [NEW] entries are proposals, not existing files.
+
+driveoptima/
+├── .editorconfig
+├── .env.example
+├── .gitignore
+├── .pre-commit-config.yaml
+├── LICENSE
+├── Makefile
+├── package.json
+├── pnpm-workspace.yaml
+├── pyproject.toml
+├── README.md
+│
+├── .github/
+│   ├── CODEOWNERS
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.md
+│   │   └── feature_request.md
+│   └── workflows/
+│       ├── cd-production.yml
+│       ├── cd-staging.yml
+│       ├── ci.yml
+│       ├── db-migrations.yml
+│       └── security-scan.yml
+│
+├── docs/
+│   ├── README.md
+│   ├── api/
+│   │   ├── ai-assistant.md
+│   │   ├── auth-and-rbac.md
+│   │   ├── openapi-overview.md
+│   │   └── webhooks-and-streaming.md
+│   ├── architecture/
+│   │   ├── ai-assistant-architecture.md
+│   │   ├── biometrics-and-sensors.md
+│   │   ├── closed-loop-vrp-telematics.md
+│   │   ├── data-flows-and-events.md
+│   │   ├── ml-dl-pipelines.md
+│   │   └── system-overview.md
+│   ├── domain/
+│   │   ├── driver-scoring-methodology.md
+│   │   ├── sensor-calibration-and-faults.md
+│   │   └── vrp-cost-model.md
+│   ├── operations/
+│   │   ├── deployment-guide.md
+│   │   ├── incident-runbooks.md
+│   │   ├── local-dev-setup.md
+│   │   ├── observability-and-alerts.md
+│   │   └── production-hardening-checklist.md
+│   └── security/
+│       ├── ai-guardrails-and-prompt-safety.md
+│       ├── authentication-and-sessions.md
+│       ├── biometric-privacy-and-consent.md
+│       ├── database-hardening.md
+│       ├── pii-and-encryption.md
+│       ├── secrets-and-key-management.md
+│       ├── threat-model.md
+│       └── xss-csrf-cors-headers.md
+│
+├── infra/
+│   ├── compose/
+│   │   ├── docker-compose.override.yml
+│   │   ├── docker-compose.prod.yml
+│   │   ├── docker-compose.yml
+│   │   ├── mosquitto/
+│   │   │   ├── acl.conf
+│   │   │   └── mosquitto.conf
+│   │   └── nginx/
+│   │       ├── nginx-https.conf
+│   │       └── security-headers.conf
+│   ├── database/
+│   │   ├── init/
+│   │   │   ├── 01_extensions_postgis_timescale.sql
+│   │   │   ├── 02_schemas_and_least_privilege_roles.sql
+│   │   │   └── 03_row_level_security.sql
+│   │   ├── maintenance/
+│   │   │   └── retention_policies.sql
+│   │   └── seeds/
+│   │       ├── seed_corridors_kenya.py
+│   │       └── seed_dev_data.py
+│   ├── docker/
+│   │   ├── ai-assistant.Dockerfile
+│   │   ├── api.Dockerfile
+│   │   ├── biometrics.Dockerfile
+│   │   ├── ml-dl-vrp.Dockerfile
+│   │   ├── simulator.Dockerfile
+│   │   ├── web.Dockerfile
+│   │   └── worker-iot.Dockerfile
+│   ├── k8s/
+│   │   ├── base/
+│   │   │   ├── ai-assistant-deployment.yaml
+│   │   │   ├── api-deployment.yaml
+│   │   │   ├── api-hpa.yaml
+│   │   │   ├── api-service.yaml
+│   │   │   ├── biometrics-deployment.yaml
+│   │   │   ├── configmap.yaml
+│   │   │   ├── ingress.yaml
+│   │   │   ├── ml-dl-vrp-deployment.yaml
+│   │   │   ├── namespace.yaml
+│   │   │   ├── network-policy.yaml
+│   │   │   ├── secrets-template.yaml
+│   │   │   ├── web-deployment.yaml
+│   │   │   ├── web-service.yaml
+│   │   │   └── worker-iot-deployment.yaml
+│   │   └── overlays/
+│   │       ├── production/
+│   │       │   └── kustomization.yaml
+│   │       └── staging/
+│   │           └── kustomization.yaml
+│   ├── observability/
+│   │   ├── grafana/
+│   │   │   └── dashboards/
+│   │   │       └── fleet-overview.json
+│   │   ├── otel/
+│   │   │   └── otel-collector-config.yaml
+│   │   └── prometheus/
+│   │       ├── alerts.yml
+│   │       └── prometheus.yml
+│   └── terraform/
+│       ├── main.tf
+│       ├── outputs.tf
+│       ├── variables.tf
+│       └── modules/
+│           ├── database/
+│           │   └── main.tf
+│           ├── iam/
+│           │   └── main.tf
+│           ├── kms-secrets/
+│           │   └── main.tf
+│           ├── network/
+│           │   └── main.tf
+│           ├── redis-mqtt/
+│           │   └── main.tf
+│           └── storage/
+│               └── main.tf
+│
+├── packages/
+│   ├── config/
+│   │   ├── package.json
+│   │   ├── eslint/
+│   │   │   ├── base.js
+│   │   │   └── react.js
+│   │   ├── tailwind/
+│   │   │   └── preset.ts
+│   │   └── typescript/
+│   │       ├── base.json
+│   │       └── react.json
+│   ├── map-sdk/
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── src/
+│   │       ├── GeofenceLayer.tsx
+│   │       ├── MapCanvas.tsx
+│   │       ├── RoutePolylineLayer.tsx
+│   │       ├── StopPinsLayer.tsx
+│   │       ├── TelemetryHeatmapLayer.tsx
+│   │       ├── VehicleMarkersLayer.tsx
+│   │       ├── geoMath.ts
+│   │       └── index.ts
+│   ├── shared-types/
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── src/
+│   │       ├── alerts.ts
+│   │       ├── analytics.ts
+│   │       ├── assistant.ts
+│   │       ├── auth.ts
+│   │       ├── biometrics.ts
+│   │       ├── common.ts
+│   │       ├── fleet.ts
+│   │       ├── index.ts
+│   │       ├── notifications.ts
+│   │       ├── routes-vrp.ts
+│   │       ├── sensors.ts
+│   │       ├── settings.ts
+│   │       └── telematics.ts
+│   └── ui-kit/
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── src/
+│           ├── index.ts
+│           ├── components/
+│           │   ├── Badge.tsx
+│           │   ├── Button.tsx
+│           │   ├── Card.tsx
+│           │   ├── Drawer.tsx
+│           │   ├── EmptyState.tsx
+│           │   ├── LoadingSpinner.tsx
+│           │   ├── MetricTile.tsx
+│           │   ├── Modal.tsx
+│           │   ├── SanitizedHtml.tsx
+│           │   ├── Table.tsx
+│           │   ├── Tabs.tsx
+│           │   ├── Toast.tsx
+│           │   └── Tooltip.tsx
+│           ├── tokens/
+│           │   ├── colors.ts
+│           │   ├── spacing.ts
+│           │   └── typography.ts
+│           └── utils/
+│               ├── cn.ts
+│               └── sanitize.ts
+│
+├── apps/
+│   ├── web/
+│   │   ├── .env.example
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   ├── vite.config.ts
+│   │   ├── public/
+│   │   │   ├── favicon.ico
+│   │   │   ├── manifest.webmanifest
+│   │   │   └── icons/
+│   │   │       ├── icon-192.png
+│   │   │       └── icon-512.png
+│   │   └── src/
+│   │       ├── App.tsx
+│   │       ├── index.css
+│   │       ├── main.tsx
+│   │       ├── components/
+│   │       │   └── shell/
+│   │       │       ├── AssistantDrawerButton.tsx
+│   │       │       ├── NotificationsBellButton.tsx
+│   │       │       ├── SettingsIconButton.tsx
+│   │       │       └── TopNavbar.tsx
+│   │       ├── hooks/
+│   │       │   ├── useAuth.ts
+│   │       │   ├── useDebounce.ts
+│   │       │   ├── useHotkeys.ts
+│   │       │   ├── useLocalStorage.ts
+│   │       │   ├── useNotifications.ts
+│   │       │   ├── usePagination.ts
+│   │       │   ├── usePermissions.ts
+│   │       │   ├── useServerSentEvents.ts
+│   │       │   ├── useSettings.ts
+│   │       │   └── useWebSocket.ts
+│   │       ├── layouts/
+│   │       │   ├── AppShell.tsx
+│   │       │   ├── AuthLayout.tsx
+│   │       │   └── DriverPortalLayout.tsx
+│   │       ├── pages/
+│   │       │   ├── admin/
+│   │       │   │   ├── ApiKeysAndWebhooksPage.tsx
+│   │       │   │   ├── AuditLogsPage.tsx
+│   │       │   │   ├── OrganizationsPage.tsx
+│   │       │   │   ├── UsersAndRolesPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── RoleMatrixTable.tsx
+│   │       │   │   │   └── WebhookFormModal.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useAdmin.ts
+│   │       │   ├── analytics/
+│   │       │   │   ├── AnalyticsPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── FuelSavingsChart.tsx
+│   │       │   │   │   ├── OnTimeDeliveryChart.tsx
+│   │       │   │   │   ├── ReportExportBar.tsx
+│   │       │   │   │   └── SafetyIncidentTrendChart.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useAnalytics.ts
+│   │       │   ├── assistant/
+│   │       │   │   ├── AssistantPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── AssistantChatPanel.tsx
+│   │       │   │   │   ├── AssistantDrawer.tsx
+│   │       │   │   │   ├── ContextCitationsCard.tsx
+│   │       │   │   │   ├── PromptSuggestionsBar.tsx
+│   │       │   │   │   └── ToolExecutionCard.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useAssistantChat.ts
+│   │       │   ├── auth/
+│   │       │   │   ├── ForgotPasswordPage.tsx
+│   │       │   │   ├── LoginPage.tsx
+│   │       │   │   ├── ResetPasswordPage.tsx
+│   │       │   │   ├── SignUpPage.tsx
+│   │       │   │   ├── VerifyEmailPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── MfaChallengeCard.tsx
+│   │       │   │   │   └── PasswordStrengthMeter.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useAuthForms.ts
+│   │       │   ├── biometrics/
+│   │       │   │   ├── BiometricLogsPage.tsx
+│   │       │   │   ├── BiometricVerificationPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── BiometricAuditTable.tsx
+│   │       │   │   │   ├── ConsentPolicyModal.tsx
+│   │       │   │   │   ├── FatigueStatusWidget.tsx
+│   │       │   │   │   ├── LivenessCameraCapture.tsx
+│   │       │   │   │   └── VerificationChallengeCard.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useBiometricsFlow.ts
+│   │       │   ├── command-center/
+│   │       │   │   ├── CommandCenterPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── ActiveAlertsDrawer.tsx
+│   │       │   │   │   ├── DispatchQuickBar.tsx
+│   │       │   │   │   ├── FleetMapPanel.tsx
+│   │       │   │   │   ├── LiveTripSummaryCard.tsx
+│   │       │   │   │   └── VehicleStatusStrip.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useCommandCenterData.ts
+│   │       │   ├── drivers/
+│   │       │   │   ├── DriverDetailPage.tsx
+│   │       │   │   ├── DriversListPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── BehaviorBreakdownChart.tsx
+│   │       │   │   │   ├── CoachingNotesPanel.tsx
+│   │       │   │   │   ├── DriverAssignedRoutesTable.tsx
+│   │       │   │   │   ├── DriverBadgesList.tsx
+│   │       │   │   │   └── DriverScorecard.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useDriverScorecard.ts
+│   │       │   ├── notifications/
+│   │       │   │   ├── NotificationsCenterPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── NotificationFiltersBar.tsx
+│   │       │   │   │   ├── NotificationItemCard.tsx
+│   │       │   │   │   └── NotificationsDrawer.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useNotificationsCenter.ts
+│   │       │   ├── routing-vrp/
+│   │       │   │   ├── RouteDetailPage.tsx
+│   │       │   │   ├── RoutePlannerPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── BaselineVsOptimizedChart.tsx
+│   │       │   │   │   ├── DriverRiskWeightSlider.tsx
+│   │       │   │   │   ├── RouteComparisonCards.tsx
+│   │       │   │   │   ├── StopListBuilder.tsx
+│   │       │   │   │   ├── StopSequenceTable.tsx
+│   │       │   │   │   └── VrPConstraintForm.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useRouteOptimization.ts
+│   │       │   ├── sensors/
+│   │       │   │   ├── SensorDiagnosticsPage.tsx
+│   │       │   │   ├── SensorsOverviewPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── CargoColdChainCard.tsx
+│   │       │   │   │   ├── FuelLevelSensorCard.tsx
+│   │       │   │   │   ├── ImuGForceCard.tsx
+│   │       │   │   │   ├── ObdCanGaugeGrid.tsx
+│   │       │   │   │   ├── SensorFaultHistoryTable.tsx
+│   │       │   │   │   ├── SensorThresholdModal.tsx
+│   │       │   │   │   └── TireTpmsGrid.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useSensorMetrics.ts
+│   │       │   ├── settings/
+│   │       │   │   ├── SettingsHubPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── ApiKeysVaultSection.tsx
+│   │       │   │   │   ├── AppearanceAndLanguageSection.tsx
+│   │       │   │   │   ├── NotificationPreferencesSection.tsx
+│   │       │   │   │   ├── OrganizationPoliciesSection.tsx
+│   │       │   │   │   ├── ProfileAccountSection.tsx
+│   │       │   │   │   ├── SecuritySessionsSection.tsx
+│   │       │   │   │   └── SettingsHubModal.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useSettingsHub.ts
+│   │       │   ├── telematics/
+│   │       │   │   ├── TelematicsLivePage.tsx
+│   │       │   │   ├── TripReplayPage.tsx
+│   │       │   │   ├── components/
+│   │       │   │   │   ├── EventTimelineFeed.tsx
+│   │       │   │   │   ├── ReplayScrubber.tsx
+│   │       │   │   │   ├── SpeedAccelChart.tsx
+│   │       │   │   │   └── TelemetryStreamTable.tsx
+│   │       │   │   └── hooks/
+│   │       │   │       └── useTelemetryStream.ts
+│   │       │   └── vehicles/
+│   │       │       ├── VehicleDetailPage.tsx
+│   │       │       ├── VehiclesListPage.tsx
+│   │       │       ├── components/
+│   │       │       │   ├── HardwareDevicesCard.tsx
+│   │       │       │   ├── MaintenanceScheduleTable.tsx
+│   │       │       │   └── VehicleSpecsCard.tsx
+│   │       │       └── hooks/
+│   │       │           └── useVehicles.ts
+│   │       ├── providers/
+│   │       │   ├── AppProviders.tsx
+│   │       │   ├── AssistantProvider.tsx
+│   │       │   ├── AuthProvider.tsx
+│   │       │   ├── NotificationsProvider.tsx
+│   │       │   ├── QueryProvider.tsx
+│   │       │   ├── RealtimeProvider.tsx
+│   │       │   └── ThemeProvider.tsx
+│   │       ├── routes/
+│   │       │   ├── guards.tsx
+│   │       │   └── index.tsx
+│   │       ├── services/
+│   │       │   ├── adminService.ts
+│   │       │   ├── analyticsService.ts
+│   │       │   ├── apiClient.ts
+│   │       │   ├── assistantService.ts
+│   │       │   ├── authService.ts
+│   │       │   ├── biometricsService.ts
+│   │       │   ├── driverService.ts
+│   │       │   ├── fleetService.ts
+│   │       │   ├── notificationsService.ts
+│   │       │   ├── sensorService.ts
+│   │       │   ├── settingsService.ts
+│   │       │   ├── telematicsService.ts
+│   │       │   └── vrpService.ts
+│   │       ├── store/
+│   │       │   ├── useAssistantStore.ts
+│   │       │   ├── useMapStore.ts
+│   │       │   ├── useNotificationsStore.ts
+│   │       │   ├── useStreamStore.ts
+│   │       │   └── useUiStore.ts
+│   │       ├── test/
+│   │       │   ├── AssistantPage.test.tsx
+│   │       │   ├── BiometricVerificationPage.test.tsx
+│   │       │   ├── CommandCenterPage.test.tsx
+│   │       │   ├── NotificationsAndSettings.test.tsx
+│   │       │   ├── ResetPasswordPage.test.tsx
+│   │       │   ├── RouteDetailPage.test.tsx
+│   │       │   ├── RoutePlannerPage.test.tsx
+│   │       │   ├── SensorsOverviewPage.test.tsx
+│   │       │   ├── SignUpPage.test.tsx
+│   │       │   ├── setup.ts
+│   │       │   └── mocks/
+│   │       │       └── handlers.ts
+│   │       └── utils/
+│   │           ├── csrf.ts
+│   │           ├── csvExport.ts
+│   │           ├── dateRange.ts
+│   │           ├── errorHandling.ts
+│   │           ├── formatters.ts
+│   │           ├── validators.ts
+│   │           └── xssGuard.ts
+│   │
+│   └── api/
+│       ├── .env.example
+│       ├── alembic.ini
+│       ├── pyproject.toml
+│       ├── alembic/
+│       │   ├── env.py
+│       │   ├── script.py.mako
+│       │   └── versions/
+│       │       ├── 0001_initial_core_schema.py
+│       │       ├── 0002_auth_tokens_sessions_and_rbac.py
+│       │       ├── 0003_telematics_and_sensors.py
+│       │       ├── 0004_biometrics_and_audit.py
+│       │       ├── 0005_vrp_plans_and_feedback.py
+│       │       ├── 0006_notifications_and_settings.py
+│       │       └── 0007_ai_assistant_sessions.py
+│       ├── app/
+│       │   ├── __init__.py
+│       │   ├── main.py
+│       │   ├── api/
+│       │   │   ├── __init__.py
+│       │   │   ├── deps.py
+│       │   │   ├── v1/
+│       │   │   │   ├── __init__.py
+│       │   │   │   ├── router.py
+│       │   │   │   ├── endpoints/
+│       │   │   │   │   ├── alerts.py
+│       │   │   │   │   ├── analytics.py
+│       │   │   │   │   ├── assistant.py
+│       │   │   │   │   ├── audit.py
+│       │   │   │   │   ├── auth.py
+│       │   │   │   │   ├── biometrics.py
+│       │   │   │   │   ├── depots.py
+│       │   │   │   │   ├── devices.py
+│       │   │   │   │   ├── drivers.py
+│       │   │   │   │   ├── email_verification.py
+│       │   │   │   │   ├── geofences.py
+│       │   │   │   │   ├── health.py
+│       │   │   │   │   ├── maintenance.py
+│       │   │   │   │   ├── notifications.py
+│       │   │   │   │   ├── orders.py
+│       │   │   │   │   ├── organizations.py
+│       │   │   │   │   ├── password_reset.py
+│       │   │   │   │   ├── routes.py
+│       │   │   │   │   ├── sensors.py
+│       │   │   │   │   ├── sessions.py
+│       │   │   │   │   ├── settings.py
+│       │   │   │   │   ├── telematics.py
+│       │   │   │   │   ├── users.py
+│       │   │   │   │   ├── vehicles.py
+│       │   │   │   │   └── webhooks.py
+│       │   │   │   └── websockets/
+│       │   │   │       └── live_streams.py
+│       │   ├── core/
+│       │   │   ├── config.py
+│       │   │   ├── cookies.py
+│       │   │   ├── csrf.py
+│       │   │   ├── database.py
+│       │   │   ├── exceptions.py
+│       │   │   ├── logging.py
+│       │   │   ├── pagination.py
+│       │   │   ├── password_hashing.py
+│       │   │   ├── redis.py
+│       │   │   ├── secrets_vault.py
+│       │   │   ├── security.py
+│       │   │   └── telemetry_otel.py
+│       │   ├── middleware/
+│       │   │   ├── audit_log.py
+│       │   │   ├── cors_policy.py
+│       │   │   ├── csrf_middleware.py
+│       │   │   ├── https_redirect.py
+│       │   │   ├── rate_limit.py
+│       │   │   ├── request_id.py
+│       │   │   ├── security_headers.py
+│       │   │   └── tenant_context.py
+│       │   ├── models/
+│       │   │   ├── __init__.py
+│       │   │   ├── ai_chat_message.py
+│       │   │   ├── ai_chat_session.py
+│       │   │   ├── alert.py
+│       │   │   ├── audit_event.py
+│       │   │   ├── base.py
+│       │   │   ├── biometric_consent.py
+│       │   │   ├── biometric_verification.py
+│       │   │   ├── depot.py
+│       │   │   ├── device.py
+│       │   │   ├── driver.py
+│       │   │   ├── driver_scorecard.py
+│       │   │   ├── driving_event.py
+│       │   │   ├── email_verification_token.py
+│       │   │   ├── geofence.py
+│       │   │   ├── maintenance_log.py
+│       │   │   ├── notification.py
+│       │   │   ├── order.py
+│       │   │   ├── org_settings.py
+│       │   │   ├── organization.py
+│       │   │   ├── password_reset_token.py
+│       │   │   ├── role_permission.py
+│       │   │   ├── route_plan.py
+│       │   │   ├── route_stop.py
+│       │   │   ├── sensor_reading.py
+│       │   │   ├── telemetry_ping.py
+│       │   │   ├── user.py
+│       │   │   ├── user_session.py
+│       │   │   ├── user_settings.py
+│       │   │   ├── vehicle.py
+│       │   │   └── webhook.py
+│       │   ├── repositories/
+│       │   │   ├── __init__.py
+│       │   │   ├── alert_repo.py
+│       │   │   ├── assistant_repo.py
+│       │   │   ├── base.py
+│       │   │   ├── biometric_repo.py
+│       │   │   ├── driver_repo.py
+│       │   │   ├── notification_repo.py
+│       │   │   ├── order_repo.py
+│       │   │   ├── route_repo.py
+│       │   │   ├── sensor_repo.py
+│       │   │   ├── session_repo.py
+│       │   │   ├── settings_repo.py
+│       │   │   ├── telematics_repo.py
+│       │   │   ├── token_repo.py
+│       │   │   ├── user_repo.py
+│       │   │   └── vehicle_repo.py
+│       │   ├── schemas/
+│       │   │   ├── __init__.py
+│       │   │   ├── alert.py
+│       │   │   ├── analytics.py
+│       │   │   ├── assistant.py
+│       │   │   ├── audit.py
+│       │   │   ├── auth.py
+│       │   │   ├── biometric.py
+│       │   │   ├── common.py
+│       │   │   ├── depot.py
+│       │   │   ├── device.py
+│       │   │   ├── driver.py
+│       │   │   ├── email_verification.py
+│       │   │   ├── geofence.py
+│       │   │   ├── maintenance.py
+│       │   │   ├── notification.py
+│       │   │   ├── order.py
+│       │   │   ├── org_settings.py -> removed/merged into settings.py
+│       │   │   ├── organization.py
+│       │   │   ├── password_reset.py
+│       │   │   ├── route.py
+│       │   │   ├── sensor.py
+│       │   │   ├── settings.py
+│       │   │   ├── telematics.py
+│       │   │   ├── user.py
+│       │   │   ├── vehicle.py
+│       │   │   └── webhook.py
+│       │   ├── services/
+│       │   │   ├── __init__.py
+│       │   │   ├── alert_service.py
+│       │   │   ├── analytics_service.py
+│       │   │   ├── assistant_service.py
+│       │   │   ├── audit_service.py
+│       │   │   ├── auth_service.py
+│       │   │   ├── biometrics_service.py
+│       │   │   ├── driver_scoring_service.py
+│       │   │   ├── email_sender_service.py
+│       │   │   ├── email_verification_service.py
+│       │   │   ├── eta_service.py
+│       │   │   ├── feedback_loop_service.py
+│       │   │   ├── geofence_service.py
+│       │   │   ├── maintenance_service.py
+│       │   │   ├── notifications_service.py
+│       │   │   ├── password_hashing_service.py
+│       │   │   ├── password_reset_service.py
+│       │   │   ├── rbac_service.py
+│       │   │   ├── sensor_service.py
+│       │   │   ├── settings_service.py
+│       │   │   ├── telematics_service.py
+│       │   │   ├── vrp_service.py
+│       │   │   └── webhook_service.py
+│       │   └── workers/
+│       │       ├── __init__.py
+│       │       ├── celery_app.py
+│       │       ├── tasks_alerts.py
+│       │       ├── tasks_notifications.py
+│       │       ├── tasks_retention.py
+│       │       ├── tasks_scoring.py
+│       │       ├── tasks_vrp.py
+│       │       └── tasks_webhooks.py
+│       └── tests/
+│           ├── __init__.py
+│           ├── conftest.py
+│           ├── factories.py
+│           ├── api/
+│           │   ├── test_ai_assistant.py
+│           │   ├── test_auth_rbac.py
+│           │   ├── test_auth_signup_verify_reset.py
+│           │   ├── test_biometrics.py
+│           │   ├── test_devices.py
+│           │   ├── test_geofences.py
+│           │   ├── test_health.py
+│           │   ├── test_notifications_and_settings.py
+│           │   ├── test_routes_vrp.py
+│           │   ├── test_sensors.py
+│           │   └── test_telematics.py
+│           ├── security/
+│           │   ├── test_admin_rbac_enforcement.py
+│           │   ├── test_cors_and_headers.py
+│           │   ├── test_csrf_and_cookies.py
+│           │   ├── test_password_hashing.py
+│           │   ├── test_password_reset_expiry.py
+│           │   └── test_sql_injection_and_xss.py
+│           └── services/
+│               ├── test_alert_service.py
+│               ├── test_driver_scoring.py
+│               ├── test_feedback_loop.py
+│               └── test_vrp_service.py
+│
+└── services/
+    ├── ai-assistant-engine/
+    │   ├── .env.example
+    │   ├── Dockerfile
+    │   ├── pyproject.toml
+    │   ├── app/
+    │   │   ├── __init__.py
+    │   │   ├── main.py
+    │   │   ├── api/
+    │   │   │   ├── __init__.py
+    │   │   │   └── v1/
+    │   │   │       ├── router.py
+    │   │   │       └── endpoints/
+    │   │   │           ├── chat.py
+    │   │   │           ├── stream.py
+    │   │   │           └── tools.py
+    │   │   ├── core/
+    │   │   │   ├── config.py
+    │   │   │   ├── logging.py
+    │   │   │   └── security.py
+    │   │   ├── pipelines/
+    │   │   │   ├── __init__.py
+    │   │   │   ├── context_retriever.py
+    │   │   │   ├── response_synthesizer.py
+    │   │   │   └── tool_orchestrator.py
+    │   │   └── services/
+    │   │       ├── __init__.py
+    │   │       ├── guardrails_service.py
+    │   │       ├── memory_service.py
+    │   │       └── model_gateway.py
+    │   └── tests/
+    │       ├── __init__.py
+    │       ├── conftest.py
+    │       ├── test_context_retriever.py
+    │       ├── test_guardrails.py
+    │       └── test_tool_orchestrator.py
+    │
+    ├── biometrics-engine/
+    │   ├── .env.example
+    │   ├── Dockerfile
+    │   ├── pyproject.toml
+    │   ├── app/
+    │   │   ├── __init__.py
+    │   │   ├── main.py
+    │   │   ├── api/
+    │   │   │   ├── __init__.py
+    │   │   │   └── v1/
+    │   │   │       ├── router.py
+    │   │   │       └── endpoints/
+    │   │   │           ├── challenges.py
+    │   │   │           ├── consent.py
+    │   │   │           ├── enroll.py
+    │   │   │           ├── fatigue.py
+    │   │   │           └── verify.py
+    │   │   ├── core/
+    │   │   │   ├── config.py
+    │   │   │   ├── crypto.py
+    │   │   │   ├── logging.py
+    │   │   │   └── security.py
+    │   │   ├── pipelines/
+    │   │   │   ├── __init__.py
+    │   │   │   ├── challenge_response_verifier.py
+    │   │   │   ├── face_embedding_matcher.py
+    │   │   │   ├── fatigue_drowsiness_estimator.py
+    │   │   │   └── liveness_detector.py
+    │   │   └── services/
+    │   │       ├── __init__.py
+    │   │       ├── audit_signer.py
+    │   │       ├── data_retention_service.py
+    │   │   ├── policy_evaluator.py
+    │   │       └── verification_service.py
+    │   └── tests/
+    │       ├── __init__.py
+    │       ├── conftest.py
+    │       ├── test_fatigue_estimator.py
+    │       ├── test_liveness.py
+    │       ├── test_matcher.py
+    │       └── test_policy_evaluator.py
+    │
+    ├── ml-dl-vrp-engine/
+    │   ├── .env.example
+    │   ├── Dockerfile
+    │   ├── pyproject.toml
+    │   ├── app/
+    │   │   ├── __init__.py
+    │   │   ├── main.py
+    │   │   ├── api/
+    │   │   │   ├── __init__.py
+    │   │   │   └── v1/
+    │   │   │       ├── router.py
+    │   │   │       └── endpoints/
+    │   │   │           ├── anomaly_dl.py
+    │   │   │           ├── eta.py
+    │   │   │           ├── models.py
+    │   │   │           ├── optimize.py
+    │   │   │           └── risk_score.py
+    │   │   ├── core/
+    │   │   │   ├── config.py
+    │   │   │   ├── logging.py
+    │   │   │   └── security.py
+    │   │   ├── dl/
+    │   │   │   ├── __init__.py
+    │   │   │   ├── sensor_autoencoder_anomaly.py
+    │   │   │   ├── sequence_driver_behavior_net.py
+    │   │   │   ├── spatiotemporal_traffic_net.py
+    │   │   │   └── torch_runtime.py
+    │   │   ├── ml/
+    │   │   │   ├── __init__.py
+    │   │   │   ├── driver_risk_predictor.py
+    │   │   │   ├── eta_predictor.py
+    │   │   │   ├── feature_engineering.py
+    │   │   │   ├── fuel_burn_estimator.py
+    │   │   │   └── model_registry.py
+    │   │   └── solver/
+    │   │       ├── __init__.py
+    │   │       ├── baseline_comparator.py
+    │   │       ├── cost_matrix_builder.py
+    │   │       ├── distance_provider.py
+    │   │       ├── driver_penalty_model.py
+    │   │       └── ortools_cvrptw.py
+    │   ├── scripts/
+    │   │   ├── evaluate_models.py
+    │   │   ├── export_onnx_models.py
+    │   │   ├── train_dl_sequence_models.py
+    │   │   ├── train_eta_model.py
+    │   │   └── train_risk_model.py
+    │   └── tests/
+    │       ├── __init__.py
+    │       ├── conftest.py
+    │       ├── test_cost_matrix.py
+    │       ├── test_cvrptw_solver.py
+    │       ├── test_dl_models.py
+    │       └── test_ml_predictors.py
+    │
+    └── worker-iot-mqtt/
+        ├── .env.example
+        ├── Dockerfile
+        ├── pyproject.toml
+        ├── app/
+        │   ├── __init__.py
+        │   ├── main.py
+        │   ├── brokers/
+        │   │   ├── dlq_handler.py
+        │   │   ├── mqtt_subscriber.py
+        │   │   └── redis_stream_publisher.py
+        │   ├── core/
+        │   │   ├── config.py
+        │   │   ├── logging.py
+        │   │   └── metrics.py
+        │   ├── decoders/
+        │   │   ├── __init__.py
+        │   │   ├── cargo_environment_decoder.py
+        │   │   ├── fuel_level_decoder.py
+        │   │   ├── gnss_decoder.py
+        │   │   ├── imu_decoder.py
+        │   │   ├── obd2_can_decoder.py
+        │   │   └── tpms_decoder.py
+        │   ├── processors/
+        │   │   ├── __init__.py
+        │   │   ├── geofence_engine.py
+        │   │   ├── harsh_event_detector.py
+        │   │   ├── idling_detector.py
+        │   │   ├── kalman_gps_filter.py
+        │   │   ├── overspeed_detector.py
+        │   │   ├── sensor_fault_detector.py
+        │   │   └── window_aggregator.py
+        │   └── sinks/
+        │       ├── __init__.py
+        │       ├── alert_event_sink.py
+        │       ├── postgres_state_sink.py
+        │       └── timescale_sink.py
+        └── tests/
+            ├── __init__.py
+            ├── conftest.py
+            ├── test_decoders.py
+            ├── test_event_detectors.py
+            ├── test_geofence_engine.py
+            └── test_kalman_filter.py
+
+└── simulator/
+    ├── .env.example
+    ├── Dockerfile
+    ├── pyproject.toml
+    ├── scenarios/
+    │   ├── corridors/
+    │   │   ├── machakos_nairobi.json
+    │   │   ├── mombasa_highway.json
+    │   │   ├── nairobi_cbd_drops.json
+    │   │   └── thika_superhighway.json
+    │   ├── drivers/
+    │   │   ├── aggressive_speeder.json
+    │   │   ├── eco_steady.json
+    │   │   ├── fatigued_driver.json
+    │   │   └── frequent_idler.json
+    │   └── faults/
+    │       ├── biometric_mismatch.json
+    │       ├── cold_chain_spike.json
+    │       ├── sensor_dropout.json
+    │       └── tire_slow_leak.json
+    ├── src/
+    │   ├── __init__.py
+    │   ├── cli.py
+    │   ├── config.py
+    │   ├── generators/
+    │   │   ├── biometric_event_generator.py
+    │   │   ├── can_obd_generator.py
+    │   │   ├── gnss_generator.py
+    │   │   ├── imu_generator.py
+    │   │   └── sensors_generator.py
+    │   ├── runners/
+    │   │   ├── fleet_simulation_runner.py
+    │   │   └── scenario_runner.py
+    │   └── transports/
+    │       ├── http_client.py
+    │       └── mqtt_client.py
+    └── tests/
+        └── test_generators.py
+
+================================================================================
+DRIVEOPTIMA GLOBAL EXPANSION — STRUCTURE EXTENSION (MASTER V2)
+================================================================================
+
+This extension is designed to be merged into the supplied tree above. The supplied
+tree remains the existing baseline. Entries below are NEW proposed paths unless
+otherwise stated. This is a target architecture, not a claim that these files
+already exist.
+
+ARCHITECTURE DECISION
+- Keep the core product in apps/api as a modular FastAPI application initially.
+- Keep the existing AI assistant, biometrics, ML/DL VRP and IoT worker services
+  separately deployable because they have distinct workloads and security needs.
+- Add most new business domains as modules inside apps/api first.
+- Split a domain into its own service only when scale, deployment independence,
+  or team ownership makes that worthwhile.
+- Do not create every listed file as an empty placeholder. Build in releases.
+
+1. ROOT-LEVEL ADDITIONS
+driveoptima/
+├── docs/
+│   ├── product/
+│   │   ├── global-product-blueprint.md
+│   │   ├── product-roadmap.md
+│   │   ├── module-catalogue.md
+│   │   ├── personas-and-roles.md
+│   │   ├── user-journeys.md
+│   │   ├── release-acceptance-criteria.md
+│   │   └── demo-vs-production-data-policy.md
+│   ├── compliance/
+│   │   ├── regulatory-configuration-framework.md
+│   │   ├── gdpr-and-regional-privacy-controls.md
+│   │   ├── transport-and-driver-hours.md
+│   │   ├── cross-border-customs-workflows.md
+│   │   └── security-control-mapping.md
+│   ├── integrations/
+│   │   ├── provider-onboarding.md
+│   │   ├── gps-and-telematics-adapters.md
+│   │   ├── maps-and-routing-providers.md
+│   │   ├── erp-crm-accounting.md
+│   │   ├── payments-and-fuel-cards.md
+│   │   └── gs1-epcis-visibility-events.md
+│   ├── architecture/
+│   │   ├── modular-domain-architecture.md
+│   │   ├── multi-tenancy-and-data-residency.md
+│   │   ├── globalisation-and-localisation.md
+│   │   ├── offline-first-mobile-sync.md
+│   │   ├── digital-fleet-twin.md
+│   │   ├── event-catalogue.md
+│   │   └── integration-architecture.md
+│   ├── domain/
+│   │   ├── fleet-lifecycle-model.md
+│   │   ├── shipment-and-proof-of-delivery.md
+│   │   ├── maintenance-planning-model.md
+│   │   ├── financial-cost-allocation.md
+│   │   ├── emissions-calculation-methodology.md
+│   │   └── compliance-rule-model.md
+│   ├── security/
+│   │   ├── tenant-isolation-and-rbac.md
+│   │   ├── device-identity-and-iot-security.md
+│   │   ├── privacy-retention-and-deletion.md
+│   │   ├── secure-file-and-document-handling.md
+│   │   └── incident-response-and-breach-process.md
+│   └── operations/
+│       ├── backup-and-disaster-recovery.md
+│       ├── regional-deployment-guide.md
+│       ├── data-migration-and-rollback.md
+│       └── capacity-and-performance-testing.md
+│
+├── infra/
+│   ├── database/
+│   │   ├── init/
+│   │   │   └── 04_audit_and_retention_baseline.sql
+│   │   ├── maintenance/
+│   │   │   ├── partition_maintenance.sql
+│   │   │   └── vacuum_and_index_maintenance.sql
+│   │   ├── reference-data/
+│   │   │   ├── countries/
+│   │   │   ├── currencies/
+│   │   │   ├── time-zones/
+│   │   │   ├── measurement-units/
+│   │   │   └── vehicle-categories/
+│   │   └── seeds/
+│   │       ├── seed_global_reference_data.py
+│   │       └── seed_demo_tenant.py
+│   ├── observability/
+│   │   ├── grafana/dashboards/
+│   │   │   ├── api-performance.json
+│   │   │   ├── telemetry-ingestion.json
+│   │   │   └── business-kpis.json
+│   │   └── alertmanager/alertmanager.yml
+│   └── terraform/modules/
+│       ├── regional-stack/main.tf
+│       └── monitoring/main.tf
+│
+├── packages/
+│   ├── shared-types/src/
+│   │   ├── tenancy.ts
+│   │   ├── assets.ts
+│   │   ├── drivers-workforce.ts
+│   │   ├── logistics.ts
+│   │   ├── maintenance.ts
+│   │   ├── finance.ts
+│   │   ├── compliance.ts
+│   │   ├── sustainability.ts
+│   │   ├── integrations.ts
+│   │   ├── subscriptions.ts
+│   │   └── mobility-network.ts
+│   ├── map-sdk/src/
+│   │   └── ProviderAdapter.ts
+│   └── ui-kit/src/components/
+│       ├── DataGrid.tsx
+│       ├── DateRangePicker.tsx
+│       ├── MapLegend.tsx
+│       ├── StatusTimeline.tsx
+│       ├── PermissionGate.tsx
+│       └── OfflineStatusBanner.tsx
+│
+├── apps/
+│   ├── web/src/
+│   │   ├── components/
+│   │   │   ├── global/
+│   │   │   │   ├── GlobalSearch.tsx
+│   │   │   │   ├── OrganizationSwitcher.tsx
+│   │   │   │   ├── RegionCurrencySelector.tsx
+│   │   │   │   └── HelpSupportLauncher.tsx
+│   │   │   └── shared/
+│   │   │       ├── ConfirmActionDialog.tsx
+│   │   │       ├── FileUploadDropzone.tsx
+│   │   │       └── PageHeader.tsx
+│   │   ├── hooks/
+│   │   │   ├── useOrganization.ts
+│   │   │   ├── useLocale.ts
+│   │   │   ├── useOfflineQueue.ts
+│   │   │   └── useFeatureEntitlements.ts
+│   │   ├── pages/
+│   │   │   ├── fleet-assets/
+│   │   │   │   ├── AssetsListPage.tsx
+│   │   │   │   ├── AssetDetailPage.tsx
+│   │   │   │   ├── AssetLifecyclePage.tsx
+│   │   │   │   ├── AssignmentsPage.tsx
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── AssetLifecycleTimeline.tsx
+│   │   │   │   │   ├── AssetDocumentsPanel.tsx
+│   │   │   │   │   └── AssignmentForm.tsx
+│   │   │   │   └── hooks/useAssets.ts
+│   │   │   ├── logistics/
+│   │   │   │   ├── OrdersPage.tsx
+│   │   │   │   ├── ShipmentsPage.tsx
+│   │   │   │   ├── ShipmentDetailPage.tsx
+│   │   │   │   ├── DispatchBoardPage.tsx
+│   │   │   │   ├── WarehousesAndDepotsPage.tsx
+│   │   │   │   ├── ProofOfDeliveryPage.tsx
+│   │   │   │   ├── ReturnsAndReverseLogisticsPage.tsx
+│   │   │   │   ├── CrossBorderDocumentsPage.tsx
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── ShipmentTimeline.tsx
+│   │   │   │   │   ├── LoadPlanningBoard.tsx
+│   │   │   │   │   ├── DeliveryEvidencePanel.tsx
+│   │   │   │   │   ├── ColdChainMonitor.tsx
+│   │   │   │   │   └── ChainOfCustodyTimeline.tsx
+│   │   │   │   └── hooks/useLogistics.ts
+│   │   │   ├── maintenance/
+│   │   │   │   ├── MaintenanceOverviewPage.tsx
+│   │   │   │   ├── WorkOrdersPage.tsx
+│   │   │   │   ├── InspectionsPage.tsx
+│   │   │   │   ├── WorkshopAndPartsPage.tsx
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── ServiceScheduleCalendar.tsx
+│   │   │   │   │   ├── DefectReportForm.tsx
+│   │   │   │   │   ├── WorkOrderDetailPanel.tsx
+│   │   │   │   │   └── PartsInventoryTable.tsx
+│   │   │   │   └── hooks/useMaintenance.ts
+│   │   │   ├── finance/
+│   │   │   │   ├── FinanceOverviewPage.tsx
+│   │   │   │   ├── ExpensesPage.tsx
+│   │   │   │   ├── FuelManagementPage.tsx
+│   │   │   │   ├── InvoicesAndPaymentsPage.tsx
+│   │   │   │   ├── BudgetsAndForecastsPage.tsx
+│   │   │   │   ├── ProfitabilityPage.tsx
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── CostPerKmCard.tsx
+│   │   │   │   │   ├── FuelTransactionTable.tsx
+│   │   │   │   │   ├── InvoiceStatusTable.tsx
+│   │   │   │   │   └── CurrencyAmount.tsx
+│   │   │   │   └── hooks/useFinance.ts
+│   │   │   ├── compliance/
+│   │   │   │   ├── ComplianceOverviewPage.tsx
+│   │   │   │   ├── RequirementsRegisterPage.tsx
+│   │   │   │   ├── PermitsAndLicencesPage.tsx
+│   │   │   │   ├── ComplianceCalendarPage.tsx
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── RequirementStatusCard.tsx
+│   │   │   │   │   ├── ExpiryAlertsTable.tsx
+│   │   │   │   │   └── EvidenceRegister.tsx
+│   │   │   │   └── hooks/useCompliance.ts
+│   │   │   ├── sustainability/
+│   │   │   │   ├── SustainabilityDashboardPage.tsx
+│   │   │   │   ├── EmissionsReportsPage.tsx
+│   │   │   │   └── ElectricFleetPage.tsx
+│   │   │   ├── mobility-network/                         [RELEASE 3]
+│   │   │   │   ├── PartnerDirectoryPage.tsx
+│   │   │   │   ├── LoadMarketplacePage.tsx
+│   │   │   │   ├── CapacityExchangePage.tsx
+│   │   │   │   └── PartnerShipmentTrackingPage.tsx
+│   │   │   ├── subscriptions/                            [RELEASE 3]
+│   │   │   │   ├── PlansPage.tsx
+│   │   │   │   ├── SubscriptionOverviewPage.tsx
+│   │   │   │   ├── InvoicesPage.tsx
+│   │   │   │   └── UsageAndLimitsPage.tsx
+│   │   │   ├── support/
+│   │   │   │   ├── HelpCenterPage.tsx
+│   │   │   │   ├── SupportTicketsPage.tsx
+│   │   │   │   └── SystemStatusPage.tsx
+│   │   │   └── digital-twin/                              [RELEASE 3]
+│   │   │       ├── FleetTwinPage.tsx
+│   │   │       ├── ScenarioBuilderPage.tsx
+│   │   │       └── ScenarioComparisonPage.tsx
+│   │   ├── providers/
+│   │   │   ├── OrganizationProvider.tsx
+│   │   │   ├── LocaleProvider.tsx
+│   │   │   └── OfflineSyncProvider.tsx
+│   │   ├── services/
+│   │   │   ├── assetsService.ts
+│   │   │   ├── logisticsService.ts
+│   │   │   ├── maintenanceService.ts
+│   │   │   ├── financeService.ts
+│   │   │   ├── complianceService.ts
+│   │   │   ├── sustainabilityService.ts
+│   │   │   ├── integrationsService.ts
+│   │   │   ├── subscriptionService.ts
+│   │   │   ├── supportService.ts
+│   │   │   └── digitalTwinService.ts
+│   │   ├── store/
+│   │   │   ├── useOrganizationStore.ts
+│   │   │   ├── useOfflineStore.ts
+│   │   │   └── useEntitlementsStore.ts
+│   │   └── utils/
+│   │       ├── currency.ts
+│   │       ├── units.ts
+│   │       ├── locale.ts
+│   │       └── offlineConflictResolver.ts
+│   │
+│   ├── api/
+│   │   ├── alembic/versions/
+│   │   │   ├── 0008_logistics_and_shipments.py
+│   │   │   ├── 0009_maintenance_and_inspections.py
+│   │   │   ├── 0010_finance_and_costs.py
+│   │   │   ├── 0011_globalization_and_compliance.py
+│   │   │   ├── 0012_sustainability_and_emissions.py
+│   │   │   ├── 0013_integrations_and_subscriptions.py
+│   │   │   └── 0014_mobility_network_and_fleet_twin.py
+│   │   └── app/
+│   │       ├── api/v1/endpoints/
+│   │       │   ├── assets.py
+│   │       │   ├── assignments.py
+│   │       │   ├── dispatch.py
+│   │       │   ├── shipments.py
+│   │       │   ├── proof_of_delivery.py
+│   │       │   ├── warehouses.py
+│   │       │   ├── work_orders.py
+│   │       │   ├── inspections.py
+│   │       │   ├── expenses.py
+│   │       │   ├── invoices.py
+│   │       │   ├── payments.py
+│   │       │   ├── compliance.py
+│   │       │   ├── sustainability.py
+│   │       │   ├── integrations.py
+│   │       │   ├── subscriptions.py
+│   │       │   ├── support.py
+│   │       │   ├── digital_twin.py                       [RELEASE 3]
+│   │       │   └── mobility_network.py                   [RELEASE 3]
+│   │       ├── core/
+│   │       │   ├── localization.py
+│   │       │   ├── currency.py
+│   │       │   ├── units.py
+│   │       │   ├── feature_flags.py
+│   │       │   └── idempotency.py
+│   │       ├── middleware/
+│   │       │   ├── locale_context.py
+│   │       │   └── entitlement_context.py
+│   │       ├── models/
+│   │       │   ├── asset.py
+│   │       │   ├── vehicle_assignment.py
+│   │       │   ├── driver_qualification.py
+│   │       │   ├── driver_shift.py
+│   │       │   ├── shipment.py
+│   │       │   ├── shipment_event.py
+│   │       │   ├── proof_of_delivery.py
+│   │       │   ├── warehouse.py
+│   │       │   ├── work_order.py
+│   │       │   ├── inspection.py
+│   │       │   ├── spare_part.py
+│   │       │   ├── fuel_transaction.py
+│   │       │   ├── expense.py
+│   │       │   ├── invoice.py
+│   │       │   ├── payment.py
+│   │       │   ├── currency_rate.py
+│   │       │   ├── compliance_requirement.py
+│   │       │   ├── compliance_evidence.py
+│   │       │   ├── emission_record.py
+│   │       │   ├── integration_connection.py
+│   │       │   ├── subscription.py
+│   │       │   ├── support_ticket.py
+│   │       │   ├── feature_entitlement.py
+│   │       │   ├── digital_twin_scenario.py                [RELEASE 3]
+│   │       │   └── mobility_partner.py                    [RELEASE 3]
+│   │       ├── repositories/
+│   │       │   ├── asset_repo.py
+│   │       │   ├── logistics_repo.py
+│   │       │   ├── maintenance_repo.py
+│   │       │   ├── finance_repo.py
+│   │       │   ├── compliance_repo.py
+│   │       │   └── integration_repo.py
+│   │       ├── schemas/
+│   │       │   ├── asset.py
+│   │       │   ├── assignment.py
+│   │       │   ├── logistics.py
+│   │       │   ├── proof_of_delivery.py
+│   │       │   ├── work_order.py
+│   │       │   ├── inspection.py
+│   │       │   ├── finance.py
+│   │       │   ├── compliance.py
+│   │       │   ├── sustainability.py
+│   │       │   ├── integrations.py
+│   │       │   └── subscriptions.py
+│   │       ├── services/
+│   │       │   ├── asset_service.py
+│   │       │   ├── assignment_service.py
+│   │       │   ├── logistics_service.py
+│   │       │   ├── proof_of_delivery_service.py
+│   │       │   ├── maintenance_planning_service.py
+│   │       │   ├── inspection_service.py
+│   │       │   ├── finance_service.py
+│   │       │   ├── currency_service.py
+│   │       │   ├── compliance_service.py
+│   │       │   ├── sustainability_service.py
+│   │       │   ├── integration_service.py
+│   │       │   ├── subscription_service.py
+│   │       │   ├── support_service.py
+│   │       │   ├── digital_twin_service.py                  [RELEASE 3]
+│   │       │   └── mobility_network_service.py              [RELEASE 3]
+│   │       ├── events/
+│   │       │   ├── event_bus.py
+│   │       │   ├── event_types.py
+│   │       │   ├── publishers/
+│   │       │   └── consumers/
+│   │       └── workers/
+│   │           ├── tasks_documents.py
+│   │           ├── tasks_finance.py
+│   │           ├── tasks_compliance_expiry.py
+│   │           ├── tasks_emissions.py
+│   │           └── tasks_offline_sync.py
+│   └── mobile-driver/                                       [RELEASE 2]
+│       ├── package.json
+│       ├── app.json
+│       ├── tsconfig.json
+│       └── src/
+│           ├── App.tsx
+│           ├── navigation/
+│           ├── screens/
+│           │   ├── authentication/
+│           │   ├── assigned-trips/
+│           │   ├── navigation/
+│           │   ├── inspections/
+│           │   ├── proof-of-delivery/
+│           │   ├── safety-and-sos/
+│           │   └── profile-and-qualifications/
+│           ├── components/
+│           ├── services/
+│           ├── storage/
+│           │   ├── encrypted-store.ts
+│           │   └── offline-outbox.ts
+│           ├── sync/
+│           │   ├── sync-engine.ts
+│           │   └── conflict-resolution.ts
+│           └── tests/
+│
+├── services/
+│   ├── ai-assistant-engine/app/
+│   │   ├── pipelines/
+│   │   │   ├── incident_summarizer.py
+│   │   │   ├── report_generator.py
+│   │   │   └── scenario_interpreter.py
+│   │   └── services/
+│   │       ├── permission_policy_service.py
+│   │       └── approval_workflow_service.py
+│   ├── biometrics-engine/
+│   │   └── [retain supplied consent, liveness, matching, fatigue and audit files]
+│   ├── ml-dl-vrp-engine/app/
+│   │   ├── api/v1/endpoints/
+│   │   │   ├── fuel_forecast.py
+│   │   │   ├── maintenance_prediction.py
+│   │   │   └── demand_forecast.py
+│   │   ├── dl/
+│   │   │   └── predictive_maintenance_net.py
+│   │   ├── ml/
+│   │   │   ├── demand_forecaster.py
+│   │   │   ├── maintenance_risk_predictor.py
+│   │   │   └── model_monitoring.py
+│   │   ├── solver/
+│   │   │   ├── multi_depot_solver.py
+│   │   │   └── scenario_solver.py
+│   │   └── evaluation/
+│   │       ├── metrics.py
+│   │       ├── drift_detection.py
+│   │       └── explainability.py
+│   ├── worker-iot-mqtt/app/
+│   │   ├── device_registry/
+│   │   │   ├── device_authenticator.py
+│   │   │   └── provisioning_service.py
+│   │   ├── processors/
+│   │   │   ├── cold_chain_monitor.py
+│   │   │   └── tamper_and_dropout_detector.py
+│   │   └── sinks/
+│   │       └── dead_letter_sink.py
+│   ├── digital-fleet-twin/                                  [RELEASE 3]
+│   │   ├── .env.example
+│   │   ├── Dockerfile
+│   │   ├── pyproject.toml
+│   │   └── app/
+│   │       ├── main.py
+│   │       ├── api/scenarios.py
+│   │       └── engine/
+│   │           ├── fleet_state_model.py
+│   │           ├── demand_scenario.py
+│   │           ├── depot_scenario.py
+│   │           ├── fleet_growth_scenario.py
+│   │           └── cost_impact_estimator.py
+│   └── integration-gateway/                                 [LATER RELEASE]
+│       ├── .env.example
+│       ├── Dockerfile
+│       ├── pyproject.toml
+│       └── app/
+│           ├── main.py
+│           ├── connectors/
+│           │   ├── maps/
+│           │   ├── gps-telematics/
+│           │   ├── oem/
+│           │   ├── fuel-cards/
+│           │   ├── erp/
+│           │   ├── accounting/
+│           │   ├── payments/
+│           │   └── logistics-partners/
+│           ├── webhooks/
+│           └── transforms/
+│
+└── tools/
+    ├── scripts/
+    │   ├── bootstrap-dev.ps1
+    │   ├── bootstrap-dev.sh
+    │   ├── check-env.py
+    │   ├── create-admin.py
+    │   ├── export-tenant-data.py
+    │   └── verify-migrations.py
+    └── fixtures/
+        ├── sample-gps-payload.json
+        ├── sample-sensor-payload.json
+        ├── sample-shipment-event.json
+        └── sample-webhook-payload.json
+
+
+2. ADDITIONAL FILES TO MERGE INTO EXISTING DIRECTORIES
+
+apps/web/src/pages/drivers/
+  DriverShiftsPage.tsx
+  DriverQualificationsPage.tsx
+  components/QualificationExpiryList.tsx
+  components/DutyHoursTimeline.tsx
+
+apps/web/src/pages/analytics/
+  ExecutiveDashboardPage.tsx
+  SustainabilityReportsPage.tsx
+  components/FleetCostBreakdownChart.tsx
+  components/EmissionsTrendChart.tsx
+  components/RegionalComparisonTable.tsx
+
+apps/web/src/pages/routing-vrp/
+  RouteSimulationPage.tsx
+  DispatchOptimizationPage.tsx
+  components/VehicleCapacityPanel.tsx
+  components/TimeWindowEditor.tsx
+
+apps/web/src/pages/settings/components/
+  RegionalPreferencesSection.tsx
+  DataPrivacySection.tsx
+
+apps/web/src/pages/admin/
+  TenantHierarchyPage.tsx
+  FeatureEntitlementsPage.tsx
+  RegionDataResidencyPage.tsx
+  components/TenantTree.tsx
+
+apps/web/src/pages/assistant/components/
+  RecommendationApprovalCard.tsx
+  ScenarioSummaryCard.tsx
+
+apps/web/src/pages/notifications/
+  Keep the existing notifications centre, drawer and filters; add escalation
+  policies and organization announcement workflows as the notification domain
+  matures.
+
+apps/api/app/api/v1/endpoints/
+  Keep existing endpoints and add the new endpoint files listed above.
+  Add dispatch and shipment websocket streams only when live event delivery
+  is implemented and monitored.
+
+apps/api/app/models/
+  Keep existing core models and add the new domain models listed above.
+  Ensure tenant_id / organization scope is consistently enforced.
+
+apps/api/app/services/
+  Keep existing service layer and add the new domain services listed above.
+  Keep business rules out of route handlers.
+
+apps/api/tests/
+  Add tests for logistics, maintenance, finance, compliance, sustainability,
+  subscription entitlements, tenant isolation, device authentication,
+  retention, offline sync and event idempotency.
+
+
+3. GLOBAL MODULE NAVIGATION (PRODUCT INFORMATION ARCHITECTURE)
+
+01  Command Center
+    Overview, live map, active alerts, KPIs, operations activity.
+
+02  Fleet Management
+    Vehicles, assets, trailers, lifecycle, assignments, documents.
+
+03  Drivers & Workforce
+    Driver profiles, qualifications, shifts, biometrics, safety, performance.
+
+04  Route Intelligence
+    VRP, route planning, dispatch, route comparison, simulation.
+
+05  Logistics & Shipments
+    Orders, loads, shipments, warehouses, delivery evidence, returns.
+
+06  Telematics & IoT
+    GPS, sensors, diagnostics, device management, trip replay.
+
+07  AI & Intelligence
+    AI assistant, predictions, recommendations, Digital Fleet Twin.
+
+08  Maintenance Center
+    Inspections, defects, work orders, service schedules, parts.
+
+09  Financial Management
+    Fuel, expenses, invoices, payments, budgets, profitability.
+
+10  Safety & Compliance
+    Incidents, permits, driver hours, audits, compliance evidence.
+
+11  Analytics & Sustainability
+    Reports, forecasts, emissions, EV fleet, benchmarking.
+
+12  Mobility Network [Release 3]
+    Partners, carrier collaboration, load matching, capacity exchange.
+
+13  Integrations & Marketplace
+    API connections, webhooks, maps, GPS/OEM, ERP, accounting, payments.
+
+14  Notifications & Communication
+    Alerts, escalation, messaging, announcements.
+
+15  Administration
+    Organizations, subsidiaries, users, roles, policies, regional settings.
+
+16  Subscription & Billing [Release 3]
+    Plans, invoices, usage, limits, feature entitlements.
+
+17  Support & Documentation
+    Help centre, support tickets, knowledge base, system status.
+
+
+4. DATABASE AND DOMAIN DESIGN REQUIREMENTS
+
+- Every tenant-owned business record must be scoped to its organization/tenant.
+- Use database constraints and row-level security where appropriate; do not rely
+  only on frontend filtering.
+- Keep high-volume telemetry separate from ordinary transactional tables and
+  define retention, partitioning and archival policies.
+- Store event timestamps in UTC and retain source timezone/offset when needed.
+- Store currency amounts with currency codes; never assume all tenants use one
+  currency. Define exchange-rate source and effective timestamp.
+- Store measurement values with explicit units and normalize for calculations.
+- Preserve source, device identity, ingestion time and quality metadata for
+  telematics/sensor events.
+- Use immutable or append-only audit/event records for sensitive decisions.
+- Store biometric templates and consent records separately from ordinary driver
+  profile fields, with stronger access, retention and deletion controls.
+- Keep documents in object storage and metadata/permissions in the database.
+- Make retryable commands idempotent, especially ingestion, payments, dispatch
+  changes and webhook processing.
+- Version external API contracts and event schemas.
+
+
+5. EVENT CATALOGUE TO PLAN FOR
+
+Fleet:
+  vehicle.created, vehicle.updated, vehicle.assigned, vehicle.status_changed
+
+Driver:
+  driver.created, driver.qualification.expiring, driver.shift.started,
+  driver.shift.ended, driver.safety_event.detected
+
+Route and dispatch:
+  route.optimization.completed, route.assigned, trip.started, trip.delayed,
+  trip.completed, dispatch.replanned
+
+Telematics:
+  telemetry.position.received, telemetry.sensor.received,
+  telemetry.device.offline, telemetry.sensor.fault_detected
+
+Logistics:
+  order.created, shipment.dispatched, shipment.location.updated,
+  shipment.delayed, delivery.completed, proof_of_delivery.captured,
+  cold_chain.threshold_breached
+
+Maintenance:
+  inspection.completed, defect.reported, work_order.created,
+  maintenance.due, vehicle.out_of_service
+
+Finance:
+  fuel.transaction.recorded, expense.recorded, invoice.issued,
+  payment.received, cost.threshold_breached
+
+Compliance and sustainability:
+  compliance.requirement.expiring, compliance.evidence.added,
+  emissions.calculated, charging.session.completed
+
+AI and governance:
+  ai.recommendation.created, ai.recommendation.approved,
+  ai.recommendation.rejected, model.version.changed, model.drift.detected
+
+These are event names to standardize; do not publish events until their payload,
+ownership, retry policy, privacy classification and consumer behavior are defined.
+
+
+6. RELEASE MAPPING
+
+RELEASE 1 — CORE ENTERPRISE PLATFORM
+- Foundation, design system, CI/CD, environments and observability.
+- Authentication, organizations, tenant isolation, RBAC and audit.
+- Fleet, vehicles, drivers, depots and assignments.
+- Command Center, operational map, KPIs and alerts.
+- Route planning and baseline VRP optimization.
+- Basic real telematics integration plus clearly labelled simulator adapter.
+- Maintenance schedules, inspections and defect reporting.
+- Notifications and administration.
+
+RELEASE 2 — INTELLIGENT OPERATIONS
+- Advanced IoT device ingestion and sensor diagnostics.
+- Consent-based biometric verification and non-biometric alternative.
+- Driver safety analytics and predictive maintenance.
+- Orders, shipments, dispatch, warehouses and proof of delivery.
+- Fuel, expenses, invoices and cost analytics.
+- AI assistant, analytics, forecasts and sustainability reporting.
+- Driver mobile app and offline-first sync.
+
+RELEASE 3 — GLOBAL ECOSYSTEM
+- Digital Fleet Twin and scenario simulation.
+- Mobility Network, partner marketplace and load matching.
+- Controlled autonomous operations with approvals and audit trail.
+- Country-configurable compliance and advanced cross-border workflows.
+- EV management and expanded sustainability reporting.
+- SaaS subscriptions, billing and feature entitlements.
+- Regional deployments/data-residency options and advanced integrations.
+
+
+7. NON-NEGOTIABLE IMPLEMENTATION RULES
+
+1. The tree is a target structure; it does not mean every path currently exists.
+2. Implement working vertical slices, not empty folders and placeholder screens.
+3. Clearly distinguish live production data, imported customer data and simulated
+   demo data throughout the application.
+4. Never present simulated GPS, sensor, biometric, financial or AI outputs as
+   real customer events.
+5. Biometric processing must be lawful, consent-based where required, minimized,
+   protected and paired with an alternative verification method.
+6. High-impact AI recommendations must be explainable, permission-controlled,
+   auditable and subject to human approval where appropriate.
+7. Every external integration needs documented contracts, credential handling,
+   health checks, retries, rate limits, observability and ownership.
+8. Design for localization: currency, time zone, language, date formats, units,
+   regional rules and data-residency needs.
+9. Build offline mobile workflows with encryption, sync state, conflict handling
+   and auditability.
+10. Start modular; do not prematurely turn every domain into a microservice.
+11. Keep automated tests for authorization, tenant isolation, data integrity,
+    security, core calculations, event processing and recovery.
+12. Record major architecture choices in docs/architecture/decision-records/
+    before changing foundational patterns.
+
+
+8. IMPORTANT NOTES ON THE SUPPLIED TREE
+
+- The supplied tree already includes substantial foundations: React/TypeScript
+  web app, FastAPI backend, authentication and RBAC, organizations, fleet,
+  drivers, route optimization, telematics, sensors, biometrics, AI assistant,
+  notifications, settings, tests, Docker/Kubernetes/Terraform, monitoring and
+  a scenario simulator.
+- The supplied tree includes a note that schemas/org_settings.py was removed
+  or merged into settings.py. Preserve one authoritative settings schema rather
+  than recreating duplicate modules.
+- The simulator is a development/testing capability. Keep its outputs clearly
+  marked as simulated.
+- The supplied tree places simulator as a top-level sibling of services; retain
+  that placement unless a deliberate repository-wide refactor is approved.
+- The supplied tree does not prove that any listed source file has been
+  implemented or tested. Verify the actual repository before coding against it.

@@ -1,0 +1,46 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: driveoptima
+
+resources:
+  - ../../base
+
+commonLabels:
+  app.kubernetes.io/part-of: driveoptima-global
+  app.kubernetes.io/environment: staging
+
+images:
+  - name: ghcr.io/driveoptima/api
+    newName: ghcr.io/driveoptima/api
+    newTag: staging
+  - name: ghcr.io/driveoptima/web
+    newName: ghcr.io/driveoptima/web
+    newTag: staging
+  - name: ghcr.io/driveoptima/ai-assistant
+    newName: ghcr.io/driveoptima/ai-assistant
+    newTag: staging
+  - name: ghcr.io/driveoptima/biometrics
+    newName: ghcr.io/driveoptima/biometrics
+    newTag: staging
+  - name: ghcr.io/driveoptima/ml-dl-vrp
+    newName: ghcr.io/driveoptima/ml-dl-vrp
+    newTag: staging
+  - name: ghcr.io/driveoptima/worker-iot
+    newName: ghcr.io/driveoptima/worker-iot
+    newTag: staging
+
+replicas:
+  - name: api
+    count: 1
+  - name: web
+    count: 1
+  - name: ai-assistant
+    count: 1
+  - name: biometrics
+    count: 1
+  - name: ml-dl-vrp
+    count: 1
+  - name: worker-iot
+    count: 1
+

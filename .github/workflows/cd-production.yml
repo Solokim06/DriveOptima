@@ -1,0 +1,85 @@
+name: DriveOptima Production Deployment
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Confirm that this deployment targets production
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: driveoptima-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Production
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.confirm_production == true && startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+
+    permissions:
+      contents: read
+      id-token: write
+
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+          persist-credentials: false
+
+      - name: Verify release reference
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]] || {
+            echo "Production deployments require a valid version tag."
+            exit 1
+          }
+          echo "Deploying release: $RELEASE_TAG"
+
+      - name: Verify deployment adapter
+        run: |
+          set -euo pipefail
+          test -f scripts/deploy/production.sh || {
+            echo "Missing scripts/deploy/production.sh."
+            echo "Create and review the production deployment adapter before enabling this workflow."
+            exit 1
+          }
+          test -x scripts/deploy/production.sh || {
+            echo "Production deployment adapter must be executable."
+            exit 1
+          }
+
+      - name: Deploy release
+        env:
+          DEPLOY_ENVIRONMENT: production
+          DEPLOY_RELEASE: ${{ github.event.release.tag_name || github.ref_name }}
+          DEPLOY_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          ./scripts/deploy/production.sh
+
+      - name: Record deployment metadata
+        if: success()
+        run: |
+          {
+            echo "## Production Deployment"
+            echo ""
+            echo "- Release: ${{ github.event.release.tag_name || github.ref_name }}"
+            echo "- Commit: ${{ github.sha }}"
+            echo "- Workflow run: ${{ github.run_id }}"
+            echo "- Result: Successful"
+          } >> "$GITHUB_STEP_SUMMARY"

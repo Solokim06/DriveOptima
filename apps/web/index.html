@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+
+    <meta name="application-name" content="DriveOptima Global" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="DriveOptima" />
+
+    <meta
+      name="description"
+      content="DriveOptima Global is an intelligent fleet, mobility and logistics operations platform for connected transportation networks."
+    />
+
+    <meta
+      name="keywords"
+      content="fleet management, logistics, transportation, route optimization, telematics, vehicle operations, mobility intelligence"
+    />
+
+    <meta name="theme-color" content="#0B1220" />
+    <meta name="color-scheme" content="light dark" />
+
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DriveOptima Global" />
+    <meta
+      property="og:title"
+      content="DriveOptima Global | Intelligent Mobility Operations"
+    />
+    <meta
+      property="og:description"
+      content="Unify fleet operations, logistics, telematics and mobility intelligence in one enterprise platform."
+    />
+
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="DriveOptima Global"
+    />
+    <meta
+      name="twitter:description"
+      content="Intelligent fleet and logistics operations."
+    />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <link
+      rel="apple-touch-icon"
+      href="/icons/icon-192.png"
+    />
+
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <title>DriveOptima Global | Intelligent Mobility Operations</title>
+
+    <script>
+      (() => {
+        try {
+          const storedTheme = localStorage.getItem("driveoptima-theme");
+          const systemPrefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+          const theme =
+            storedTheme === "light" || storedTheme === "dark"
+              ? storedTheme
+              : systemPrefersDark
+                ? "dark"
+                : "light";
+
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch {
+          document.documentElement.dataset.theme = "light";
+          document.documentElement.style.colorScheme = "light";
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <noscript>
+      <div>
+        DriveOptima Global requires JavaScript to operate.
+        Please enable JavaScript in your browser and reload this page.
+      </div>
+    </noscript>
+
+    <div id="root" aria-live="off"></div>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

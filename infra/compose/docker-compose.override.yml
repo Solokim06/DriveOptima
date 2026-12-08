@@ -1,0 +1,102 @@
+services:
+  api:
+    environment:
+      APP_ENV: development
+      DEBUG: "true"
+      LOG_LEVEL: debug
+      RELOAD: "true"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "${API_HOST_PORT:-8000}:8000"
+    volumes:
+      - ../../services/api:/app
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+  worker:
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: debug
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ../../services/api:/app
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    environment:
+      NODE_ENV: development
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "${WEB_HOST_PORT:-5173}:5173"
+    volumes:
+      - ../../apps/web:/app
+      - /app/node_modules
+    command: pnpm dev --host 0.0.0.0
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+  postgres:
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mosquitto:
+    ports:
+      - "${MQTT_HOST_PORT:-1883}:1883"
+      - "${MQTT_WS_HOST_PORT:-9001}:9001"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  nginx:
+    profiles:
+      - local-proxy
+    ports:
+      - "${HTTP_HOST_PORT:-8080}:80"
+      - "${HTTPS_HOST_PORT:-8443}:443"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  mosquitto_data:
+    driver: local
+  mosquitto_log:
+    driver: local

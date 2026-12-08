@@ -1,0 +1,112 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+credentials/
+*.secret
+
+# Dependencies
+node_modules/
+.pnpm-store/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Frontend and build outputs
+dist/
+build/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+.vite/
+.next/
+out/
+
+# Python packaging
+*.egg-info/
+.eggs/
+wheels/
+*.whl
+site-packages/
+
+# Databases and local storage
+*.sqlite
+*.sqlite3
+*.db
+storage/
+uploads/
+media/
+backups/
+*.dump
+*.sql.gz
+
+# Machine learning artifacts
+ml-artifacts/
+model-registry/
+checkpoints/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.h5
+*.pkl
+*.joblib
+wandb/
+mlruns/
+
+# Logs and temporary files
+logs/
+*.log
+tmp/
+temp/
+.cache/
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# Infrastructure and deployment state
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+helm/*.tgz
+kubeconfig
+.docker/
+
+# Testing and reports
+test-results/
+playwright-report/
+junit.xml
+*.coverage
+htmlcov/
+
+# IDE and operating system
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local certificates and runtime data
+certs/
+runtime/
+data/local/
+mqtt-data/
+redis-data/
+postgres-data/
+
+# Generated documentation
+docs/generated/

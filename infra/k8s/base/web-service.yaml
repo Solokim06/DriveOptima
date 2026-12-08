@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: driveoptima
+  labels:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/part-of: driveoptima-global
+    app.kubernetes.io/component: frontend
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: http
+  sessionAffinity: None
+  internalTrafficPolicy: Cluster

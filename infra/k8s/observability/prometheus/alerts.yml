@@ -1,0 +1,251 @@
+groups:
+  - name: driveoptima.service-availability
+    interval: 30s
+    rules:
+      - alert: DriveOptimaServiceDown
+        expr: up{namespace="driveoptima",job=~"driveoptima-.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "DriveOptima service is unavailable"
+          description: "Prometheus cannot scrape {{ $labels.job }} on {{ $labels.instance }} for more than two minutes."
+          runbook: "docs/operations/incident-runbooks.md"
+
+      - alert: DriveOptimaNoScrapeTargets
+        expr: count(up{namespace="driveoptima"}) == 0
+        for: 3m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "No DriveOptima scrape targets are available"
+          description: "Prometheus has no discovered targets in the DriveOptima namespace."
+          runbook: "docs/operations/observability-and-alerts.md"
+
+      - alert: DriveOptimaPodRestartLoop
+        expr: increase(kube_pod_container_status_restarts_total{namespace="driveoptima"}[15m]) >= 3
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "DriveOptima container is repeatedly restarting"
+          description: "Container {{ $labels.container }} in pod {{ $labels.pod }} restarted at least three times within fifteen minutes."
+          runbook: "docs/operations/incident-runbooks.md"
+
+  - name: driveoptima.api-performance
+    interval: 30s
+    rules:
+      - alert: DriveOptimaHighAPIErrorRate
+        expr: |
+          (
+            sum(rate(driveoptima_api_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(driveoptima_api_requests_total[5m])), 0.001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "DriveOptima API server error rate is elevated"
+          description: "More than five percent of API requests are returning HTTP 5xx responses."
+          runbook: "docs/operations/incident-runbooks.md"
+
+      - alert: DriveOptimaHighAPILatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(driveoptima_api_request_duration_seconds_bucket[5m])
+            )
+          ) > 1
+        for: 10m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "DriveOptima API p95 latency is high"
+          description: "The API 95th percentile response latency has exceeded one second for ten minutes."
+          runbook: "docs/operations/observability-and-alerts.md"
+
+      - alert: DriveOptimaCriticalAPILatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(driveoptima_api_request_duration_seconds_bucket[5m])
+            )
+          ) > 3
+        for: 5m
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "DriveOptima API latency is critically high"
+          description: "The API 95th percentile response latency has exceeded three seconds for five minutes."
+          runbook: "docs/operations/incident-runbooks.md"
+
+  - name: driveoptima.telemetry
+    interval: 30s
+    rules:
+      - alert: DriveOptimaTelemetryIngestionStopped
+        expr: |
+          sum(rate(driveoptima_telemetry_events_total[5m])) == 0
+          and
+          sum(driveoptima_vehicles_reporting) > 0
+        for: 5m
+        labels:
+          severity: critical
+          team: iot
+        annotations:
+          summary: "Telemetry ingestion has stopped"
+          description: "Vehicles are reported as active, but no telemetry events have been ingested for five minutes."
+          runbook: "docs/operations/incident-runbooks.md"
+
+      - alert: DriveOptimaTelemetryProcessingFailures
+        expr: |
+          (
+            sum(rate(driveoptima_telemetry_processing_failures_total[5m]))
+            /
+            clamp_min(sum(rate(driveoptima_telemetry_events_total[5m])), 0.001)
+          ) > 0.02
+        for: 5m
+        labels:
+          severity: warning
+          team: iot
+        annotations:
+          summary: "Telemetry processing failure rate is elevated"
+          description: "More than two percent of incoming telemetry events are failing processing."
+          runbook: "docs/operations/observability-and-alerts.md"
+
+      - alert: DriveOptimaWorkerQueueBacklog
+        expr: sum(driveoptima_worker_queue_depth) > 10000
+        for: 10m
+        labels:
+          severity: warning
+          team: iot
+        annotations:
+          summary: "IoT worker queue backlog is high"
+          description: "The background processing queue contains more than 10,000 pending jobs."
+          runbook: "docs/operations/incident-runbooks.md"
+
+      - alert: DriveOptimaWorkerQueueCritical
+        expr: sum(driveoptima_worker_queue_depth) > 50000
+        for: 5m
+        labels:
+          severity: critical
+          team: iot
+        annotations:
+          summary: "IoT worker queue backlog is critical"
+          description: "The background processing queue contains more than 50,000 pending jobs."
+          runbook: "docs/operations/incident-runbooks.md"
+
+  - name: driveoptima.routing-and-fleet
+    interval: 30s
+    rules:
+      - alert: DriveOptimaVRPOptimizationSlow
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(driveoptima_vrp_optimization_duration_seconds_bucket[10m])
+            )
+          ) > 60
+        for: 10m
+        labels:
+          severity: warning
+          team: optimization
+        annotations:
+          summary: "Vehicle routing optimization is slow"
+          description: "The 95th percentile routing optimization duration has exceeded sixty seconds."
+          runbook: "docs/operations/observability-and-alerts.md"
+
+      - alert: DriveOptimaFleetUtilizationLow
+        expr: driveoptima_fleet_utilization_ratio < 0.2
+        for: 30m
+        labels:
+          severity: warning
+          team: operations
+        annotations:
+          summary: "Fleet utilization is unusually low"
+          description: "Reported fleet utilization has remained below twenty percent for thirty minutes."
+          runbook: "docs/operations/observability-and-alerts.md"
+
+  - name: driveoptima.kubernetes-capacity
+    interval: 30s
+    rules:
+      - alert: DriveOptimaContainerCPUHigh
+        expr: |
+          (
+            sum by (namespace, pod, container) (
+              rate(container_cpu_usage_seconds_total{
+                namespace="driveoptima",
+                container!="",
+                container!="POD"
+              }[5m])
+            )
+            /
+            clamp_min(
+              sum by (namespace, pod, container) (
+                kube_pod_container_resource_limits{
+                  namespace="driveoptima",
+                  resource="cpu",
+                  unit="core"
+                }
+              ),
+              0.001
+            )
+          ) > 0.9
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "DriveOptima container CPU usage is high"
+          description: "Container {{ $labels.container }} in pod {{ $labels.pod }} is using more than ninety percent of its CPU limit."
+          runbook: "docs/operations/observability-and-alerts.md"
+
+      - alert: DriveOptimaContainerMemoryHigh
+        expr: |
+          (
+            container_memory_working_set_bytes{
+              namespace="driveoptima",
+              container!="",
+              container!="POD"
+            }
+            /
+            clamp_min(
+              kube_pod_container_resource_limits{
+                namespace="driveoptima",
+                resource="memory",
+                unit="byte"
+              },
+              1
+            )
+          ) > 0.9
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "DriveOptima container memory usage is high"
+          description: "Container {{ $labels.container }} in pod {{ $labels.pod }} is using more than ninety percent of its memory limit."
+          runbook: "docs/operations/incident-runbooks.md"
+
+      - alert: DriveOptimaPodNotReady
+        expr: |
+          kube_pod_status_ready{
+            namespace="driveoptima",
+            condition="true"
+          } == 0
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "DriveOptima pod is not ready"
+          description: "Pod {{ $labels.pod }} has not been ready for five minutes."
+          runbook: "docs/operations/incident-runbooks.md"

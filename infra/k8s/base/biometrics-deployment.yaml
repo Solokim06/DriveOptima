@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: biometrics
+  namespace: driveoptima
+  labels:
+    app.kubernetes.io/name: biometrics
+    app.kubernetes.io/part-of: driveoptima-global
+    app.kubernetes.io/component: safety-intelligence
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  minReadySeconds: 10
+  progressDeadlineSeconds: 600
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: biometrics
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: biometrics
+        app.kubernetes.io/part-of: driveoptima-global
+        app.kubernetes.io/component: safety-intelligence
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: biometrics
+          image: ghcr.io/driveoptima/biometrics:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8102
+              protocol: TCP
+          env:
+            - name: SERVICE_NAME
+              value: biometrics
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: driveoptima-config
+                  key: ENVIRONMENT
+            - name: PORT
+              value: "8102"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: driveoptima-secrets
+                  key: DATABASE_URL
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: driveoptima-secrets
+                  key: REDIS_URL
+            - name: MODEL_CACHE_DIR
+              value: /var/cache/driveoptima/models
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: driveoptima-config
+                  key: LOG_LEVEL
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 4Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: temporary-storage
+              mountPath: /tmp
+            - name: model-cache
+              mountPath: /var/cache/driveoptima/models
+      volumes:
+        - name: temporary-storage
+          emptyDir:
+            sizeLimit: 512Mi
+        - name: model-cache
+          emptyDir:
+            sizeLimit: 4Gi
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: biometrics

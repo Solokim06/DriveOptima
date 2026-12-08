@@ -1,0 +1,240 @@
+global:
+  scrape_interval: 30s
+  scrape_timeout: 10s
+  evaluation_interval: 30s
+  external_labels:
+    platform: driveoptima-global
+    environment: production
+    region: global
+
+rule_files:
+  - /etc/prometheus/rules/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager.monitoring.svc.cluster.local:9093
+      timeout: 10s
+
+scrape_configs:
+  - job_name: prometheus
+    scrape_interval: 15s
+    static_configs:
+      - targets:
+          - localhost:9090
+        labels:
+          service: prometheus
+
+  - job_name: driveoptima-api
+    metrics_path: /metrics
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names:
+            - driveoptima
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_pod_label_app_kubernetes_io_name
+        action: keep
+        regex: api
+      - source_labels:
+          - __meta_kubernetes_pod_container_port_number
+        action: keep
+        regex: "8000"
+      - source_labels:
+          - __meta_kubernetes_pod_name
+        target_label: pod
+      - source_labels:
+          - __meta_kubernetes_pod_node_name
+        target_label: node
+      - target_label: service
+        replacement: api
+
+  - job_name: driveoptima-ai-assistant
+    metrics_path: /metrics
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names:
+            - driveoptima
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_pod_label_app_kubernetes_io_name
+        action: keep
+        regex: ai-assistant
+      - source_labels:
+          - __meta_kubernetes_pod_container_port_number
+        action: keep
+        regex: "8101"
+      - source_labels:
+          - __meta_kubernetes_pod_name
+        target_label: pod
+      - target_label: service
+        replacement: ai-assistant
+
+  - job_name: driveoptima-biometrics
+    metrics_path: /metrics
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names:
+            - driveoptima
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_pod_label_app_kubernetes_io_name
+        action: keep
+        regex: biometrics
+      - source_labels:
+          - __meta_kubernetes_pod_container_port_number
+        action: keep
+        regex: "8102"
+      - source_labels:
+          - __meta_kubernetes_pod_name
+        target_label: pod
+      - target_label: service
+        replacement: biometrics
+
+  - job_name: driveoptima-ml-dl-vrp
+    metrics_path: /metrics
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names:
+            - driveoptima
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_pod_label_app_kubernetes_io_name
+        action: keep
+        regex: ml-dl-vrp
+      - source_labels:
+          - __meta_kubernetes_pod_container_port_number
+        action: keep
+        regex: "8103"
+      - source_labels:
+          - __meta_kubernetes_pod_name
+        target_label: pod
+      - target_label: service
+        replacement: ml-dl-vrp
+
+  - job_name: driveoptima-worker-iot
+    metrics_path: /metrics
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names:
+            - driveoptima
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_pod_label_app_kubernetes_io_name
+        action: keep
+        regex: worker-iot
+      - source_labels:
+          - __meta_kubernetes_pod_container_port_number
+        action: keep
+        regex: "9100"
+      - source_labels:
+          - __meta_kubernetes_pod_name
+        target_label: pod
+      - target_label: service
+        replacement: worker-iot
+
+  - job_name: driveoptima-otel-collector
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - otel-collector.observability.svc.cluster.local:8889
+        labels:
+          service: otel-collector
+
+  - job_name: kubernetes-pods
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names:
+            - driveoptima
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_scrape
+        action: keep
+        regex: "true"
+      - source_labels:
+          - __meta_kubernetes_pod_annotation_prometheus_io_path
+        action: replace
+        target_label: __metrics_path__
+        regex: (.+)
+      - source_labels:
+          - __address__
+          - __meta_kubernetes_pod_annotation_prometheus_io_port
+        action: replace
+        regex: ([^:]+)(?::\d+)?;(\d+)
+        replacement: $1:$2
+        target_label: __address__
+      - source_labels:
+          - __meta_kubernetes_pod_name
+        target_label: pod
+      - source_labels:
+          - __meta_kubernetes_pod_label_app_kubernetes_io_name
+        target_label: app
+
+  - job_name: kubernetes-nodes
+    kubernetes_sd_configs:
+      - role: node
+    scheme: https
+    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    relabel_configs:
+      - action: labelmap
+        regex: __meta_kubernetes_node_label_(.+)
+      - target_label: __address__
+        replacement: kubernetes.default.svc:443
+      - source_labels:
+          - __meta_kubernetes_node_name
+        target_label: __metrics_path__
+        replacement: /api/v1/nodes/$1/proxy/metrics
+
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets:
+          - kube-state-metrics.monitoring.svc.cluster.local:8080
+
+  - job_name: node-exporter
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names:
+            - monitoring
+    relabel_configs:
+      - source_labels:
+          - __meta_kubernetes_service_label_app_kubernetes_io_name
+        action: keep
+        regex: prometheus-node-exporter
+      - source_labels:
+          - __meta_kubernetes_endpoint_port_name
+        action: keep
+        regex: metrics
+      - source_labels:
+          - __meta_kubernetes_pod_node_name
+        target_label: node
+
+  - job_name: driveoptima-postgres
+    static_configs:
+      - targets:
+          - postgres-exporter.driveoptima.svc.cluster.local:9187
+        labels:
+          service: postgres
+
+  - job_name: driveoptima-redis
+    static_configs:
+      - targets:
+          - redis-exporter.driveoptima.svc.cluster.local:9121
+        labels:
+          service: redis
+
+  - job_name: driveoptima-mosquitto
+    static_configs:
+      - targets:
+          - mosquitto-exporter.driveoptima.svc.cluster.local:9234
+        labels:
+          service: mosquitto

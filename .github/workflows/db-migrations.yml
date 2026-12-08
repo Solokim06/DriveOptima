@@ -1,0 +1,98 @@
+name: DriveOptima Database Migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target database environment
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      action:
+        description: Migration operation
+        required: true
+        type: choice
+        options:
+          - upgrade
+          - check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-migrations-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Database Migration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install migration dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Validate migration configuration
+        run: |
+          set -euo pipefail
+          test -f alembic.ini
+          test -d apps/api/migrations
+          python -m alembic --version
+
+      - name: Check migration state
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL"
+          python -m alembic current
+          python -m alembic heads
+
+      - name: Check pending migrations
+        if: inputs.action == 'check'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          python -m alembic upgrade head --sql > migration-preview.sql
+          echo "SQL migration preview generated."
+          echo "Review migration operations before running an upgrade."
+
+      - name: Apply migrations
+        if: inputs.action == 'upgrade'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          python -m alembic upgrade head
+
+      - name: Record migration execution
+        if: success()
+        run: |
+          {
+            echo "## Database Migration"
+            echo ""
+            echo "- Environment: ${{ inputs.environment }}"
+            echo "- Operation: ${{ inputs.action }}"
+            echo "- Commit: ${{ github.sha }}"
+            echo "- Result: Successful"
+          } >> "$GITHUB_STEP_SUMMARY"

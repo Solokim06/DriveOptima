@@ -1,0 +1,19 @@
+* @YOUR_GITHUB_USERNAME
+
+/apps/web/ @YOUR_GITHUB_USERNAME
+/apps/api/ @YOUR_GITHUB_USERNAME
+/apps/admin/ @YOUR_GITHUB_USERNAME
+/apps/mobile-driver/ @YOUR_GITHUB_USERNAME
+/apps/mobile-manager/ @YOUR_GITHUB_USERNAME
+
+/packages/ @YOUR_GITHUB_USERNAME
+/services/ @YOUR_GITHUB_USERNAME
+
+/infra/ @YOUR_GITHUB_USERNAME
+/docs/ @YOUR_GITHUB_USERNAME
+/.github/ @YOUR_GITHUB_USERNAME
+
+/pyproject.toml @YOUR_GITHUB_USERNAME
+/package.json @YOUR_GITHUB_USERNAME
+/pnpm-workspace.yaml @YOUR_GITHUB_USERNAME
+/Makefile @YOUR_GITHUB_USERNAME
